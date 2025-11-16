@@ -3,9 +3,10 @@
     <!-- Product Image -->
     <div class="product-image">
       <img 
-        :src="product.imageUrl || `https://via.placeholder.com/300x200?text=${product.name}`" 
-        :alt="product.name" 
-      />
+  :src="`https://next-door-backend.onrender.com${product.imageUrl}`"
+  :alt="product.name"
+/>
+
       <span class="category-badge">{{ product.category || 'Uncategorized' }}</span>
     </div>
 

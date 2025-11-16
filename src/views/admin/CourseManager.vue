@@ -9,7 +9,12 @@
     <!-- Add/Edit Course Form -->
     <form class="course-form" @submit.prevent="handleSubmit">
       <input v-model="form.title" type="text" placeholder="Course Name" required />
-      <input v-model="form.category" type="text" placeholder="Category" required />
+  <!-- Category Dropdown -->
+
+    <select v-model="form.category" required>
+  <option disabled value="">Select Category</option>
+  <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+  </select>
       <input v-model="form.instructor" type="text" placeholder="Instructor Name" />
       <input v-model="form.duration" type="text" placeholder="Duration (e.g., 4 weeks)" />
       <select v-model="form.level" required>
@@ -114,6 +119,15 @@ const form = ref({
   imageUrl: '',
   videoUrl: ''
 })
+const categories = [
+  "Web Development",
+  "Mobile Development",
+  "Data Science",
+  "AI & ML",
+  "Design",
+  "Business",
+  "Other"
+]
 
 const handleImageUpload = (e) => {
   const file = e.target.files[0]

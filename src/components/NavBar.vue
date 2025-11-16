@@ -8,13 +8,14 @@
       </router-link>
 
       <!-- Nav links -->
-      <ul class="nav-links" :class="{ active: menuOpen }">
-        <li><router-link to="/">Home</router-link></li>
-        <li><router-link to="/shop">Shop</router-link></li>
-        <li><router-link to="/courses">Courses</router-link></li>
-        <li><router-link to="/blog">Blog</router-link></li>
-        <li><router-link to="/contact">Contact</router-link></li>
-      </ul>
+<ul class="nav-links" :class="{ active: menuOpen }">
+  <li><router-link to="/" @click="closeMenu">Home</router-link></li>
+  <li><router-link to="/shop" @click="closeMenu">Shop</router-link></li>
+  <li><router-link to="/courses" @click="closeMenu">Courses</router-link></li>
+  <li><router-link to="/blog" @click="closeMenu">Blog</router-link></li>
+  <li><router-link to="/contact" @click="closeMenu">Contact</router-link></li>
+</ul>
+
 
       <!-- Actions -->
       <div class="nav-actions">
@@ -58,9 +59,10 @@ const menuOpen = ref(false)
 const showUserMenu = ref(false)
 
 const toggleMenu = () => { menuOpen.value = !menuOpen.value }
+const closeMenu = () => { menuOpen.value = false }     // <-- Added
 const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
 
-// dynamic dashboard route
+// Dynamic dashboard route
 const dashboardRoute = computed(() => {
   if (!authStore.user) return '/login';
   return authStore.user.isAdmin ? '/admin' : '/dashboard';

@@ -53,7 +53,8 @@ const loading = ref(false)
 const router = useRouter()
 
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "pk_test_b417dfecf191ef3e208ea705abd6e487eb845789"
-const API_BASE = import.meta.env.VITE_API_URL || "VITE_API_URL=https://next-door-backend.onrender.com";
+const API_BASE = import.meta.env.VITE_API_URL || "https://next-door-backend.onrender.com";
+
 
 // Convert cart items to payment format
 const getCartItems = () => {
@@ -90,42 +91,51 @@ const payNow = () => {
     ref: "PAY-" + Date.now(),
 
     // Use a plain function for `callback` (some inline validators reject async fn types).
+    
 callback: function(response) {
-  (async () => {
-    try {
-      const verify = await axios.post(`${API_BASE}/api/verify-payment`, { 
-        reference: response.reference,
-        items: getCartItems(),
-        email: auth.user?.email,
-        amount: cart.total
-      }, { headers: { Authorization: `Bearer ${auth.token}` } });
+  (async () => {
+    try {
+      console.log("API_BASE =", API_BASE);
+      const verify = await axios.post(
+        `${API_BASE}/api/payment/verify-payment`,
+        {
+          reference: response.reference,
+          items: getCartItems(),
+          email: auth.user?.email,
+          amount: cart.total
+        },
+        {
+          headers: { Authorization: `Bearer ${auth.token}` }
+       }
+      );
+      console.log("Payment verify response:", verify.data); 
 
-      if (verify.data.status === "success" && verify.data.enrolledCourses?.length) {
-        for (const course of verify.data.enrolledCourses) {
-          await axios.post(`${API_BASE}/student/enroll-after-payment`, 
-            { courseId: course._id }, 
-            { headers: { Authorization: `Bearer ${auth.token}` } }
-          );
-        }
+      // *** START OF CORRECTED LOGIC ***
+      if (verify.data.status === "success") {
+        // The server handles the enrollment, so no need for client-side POST to /student/enroll-after-payment
+        
+        await studentStore.fetchDashboard(); // Fetch the updated user data
+        cart.clearCart();
+        
+        const enrolledCount = verify.data.enrolledCourses || 0;
+        alert(`✓ Payment successful! You have been enrolled in ${enrolledCount} course(s). Redirecting to dashboard...`);
+        router.push("/dashboard");
+      } else {
+        alert("Payment verification failed: " + (verify.data.message || "Unknown error"));
+      }
+      // Ensure loading is set to false in the catch/else block, 
+      // but since we redirect on success, we only need it on failure.
+      loading.value = false; 
 
-        await studentStore.fetchDashboard();
-        cart.clearCart();
-        alert(`✓ Payment successful! You have been enrolled in ${verify.data.enrolledCourses.length} course(s). Redirecting to dashboard...`);
-        router.push("/dashboard");
-      } else {
-        alert("Payment verification failed: " + (verify.data.message || "Unknown error"));
-        loading.value = false;
-      }
-    } catch (err) {
-      console.error('Payment verify error:', err);
-      const msg = err?.response?.data?.message || 'Error verifying payment';
-      alert(msg);
-      loading.value = false;
-    }
-  })();
-}
+    } catch (err) {
+      console.error('Payment verify error:', err);
+      const msg = err?.response?.data?.message || 'Error verifying payment';
+      alert(msg);
+      loading.value = false;
+    }
+  })();
+},
 
-,
 
     onClose: function() {
       loading.value = false

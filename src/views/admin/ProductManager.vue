@@ -7,7 +7,15 @@
 
     <form class="product-form" @submit.prevent="handleSubmit">
       <input v-model="form.name" type="text" placeholder="Product Name" required />
-      <input v-model="form.category" type="text" placeholder="Category" required />
+  <!-- Category Dropdown -->
+  <select v-model="form.category" required>
+    <option disabled value="">Select Category</option>
+              <option value="Phones">Phones</option>
+              <option value="Laptops">Laptops</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Repair Tools">Repair Tools</option>
+              <option value="Parts">Parts</option>>
+  </select>
       <input v-model="form.brand" type="text" placeholder="Brand" required />
       <input v-model.number="form.price" type="number" placeholder="Price (GHS)" required />
       <input v-model.number="form.stock" type="number" placeholder="Stock Quantity" required />
